@@ -1,0 +1,10 @@
+/* Custom styles for Expense Tracker */
+
+/* Body background */
+body {
+  background: #f8f9fa;
+}
+
+/* Custom gradient for header if needed, but using inline styles in App.jsx */
+
+/* Additional custom styles can be added here if Bootstrap classes are insufficient */
