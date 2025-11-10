@@ -1,10 +1,171 @@
 import React, { useMemo, useState } from "react";
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { CssBaseline, Container, AppBar, Toolbar, Typography, Box, Grid, Paper, Card, CardContent, CardHeader, Avatar, Chip, Button, TextField, Select, MenuItem, FormControl, InputLabel, Fab, LinearProgress, Divider } from '@mui/material';
+import { AccountBalanceWallet, TrendingUp, PieChart, ListAlt, Add, Delete, AttachMoney, CalendarToday, Category, Sort, GetApp, Publish, Home, Info } from '@mui/icons-material';
 import useLocalStorage from "./hooks/useLocalStorage";
 import ExpenseForm from "./components/ExpenseForm";
 import ExpenseList from "./components/ExpenseList";
 import ExpenseChart from "./components/ExpenseChart";
 import { getMonthKey } from "./utils/format";
 import { sendExpenseNotification } from "./utils/email";
+
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#6366f1', // Indigo
+      light: '#a5b4fc',
+      dark: '#4338ca',
+    },
+    secondary: {
+      main: '#f59e0b', // Amber
+      light: '#fcd34d',
+      dark: '#d97706',
+    },
+    success: {
+      main: '#10b981',
+      light: '#34d399',
+      dark: '#059669',
+    },
+    error: {
+      main: '#ef4444',
+      light: '#f87171',
+      dark: '#dc2626',
+    },
+    warning: {
+      main: '#f59e0b',
+      light: '#fbbf24',
+      dark: '#d97706',
+    },
+    info: {
+      main: '#3b82f6',
+      light: '#60a5fa',
+      dark: '#2563eb',
+    },
+    background: {
+      default: '#f0f4f8',
+      paper: '#ffffff',
+    },
+    text: {
+      primary: '#1e293b',
+      secondary: '#64748b',
+    },
+  },
+  typography: {
+    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    h1: {
+      fontSize: '3rem',
+      fontWeight: 800,
+      letterSpacing: '-0.03em',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+      WebkitBackgroundClip: 'text',
+      WebkitTextFillColor: 'transparent',
+    },
+    h4: {
+      fontWeight: 700,
+      letterSpacing: '-0.02em',
+    },
+    h5: {
+      fontWeight: 700,
+      letterSpacing: '-0.01em',
+    },
+    h6: {
+      fontWeight: 600,
+      letterSpacing: '-0.01em',
+    },
+  },
+  shape: {
+    borderRadius: 16,
+  },
+  components: {
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 20,
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04)',
+          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+          background: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(10px)',
+          border: '1px solid rgba(255, 255, 255, 0.8)',
+          '&:hover': {
+            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.08)',
+            transform: 'translateY(-4px)',
+          },
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          textTransform: 'none',
+          fontWeight: 600,
+          padding: '10px 24px',
+          fontSize: '0.95rem',
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          '&:hover': {
+            transform: 'translateY(-2px)',
+            boxShadow: '0 8px 20px rgba(99, 102, 241, 0.35)',
+          },
+        },
+        contained: {
+          boxShadow: '0 4px 14px rgba(99, 102, 241, 0.25)',
+          '&:hover': {
+            boxShadow: '0 8px 24px rgba(99, 102, 241, 0.4)',
+          },
+        },
+      },
+    },
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+          boxShadow: '0 8px 32px rgba(102, 126, 234, 0.3)',
+          backdropFilter: 'blur(10px)',
+        },
+      },
+    },
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          '& .MuiOutlinedInput-root': {
+            borderRadius: 12,
+            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            '&:hover': {
+              transform: 'translateY(-1px)',
+            },
+            '&.Mui-focused': {
+              transform: 'translateY(-1px)',
+              boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
+            },
+          },
+        },
+      },
+    },
+    MuiSelect: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+          fontWeight: 600,
+          fontSize: '0.75rem',
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 16,
+        },
+      },
+    },
+  },
+});
 
 export default function App() {
   const [expenses, setExpenses] = useLocalStorage("expenses_v1", []);
@@ -191,137 +352,356 @@ export default function App() {
   };
 
   return (
-    <div className="container-fluid py-4">
-      <header className="text-center mb-4 p-4 rounded shadow" style={{ background: 'linear-gradient(90deg, #6a11cb 0%, #2575fc 100%)', color: 'white' }}>
-        <h1 className="display-4 fw-bold">💸 Expense Tracker</h1>
-        <p className="lead">Track your daily spending & visualize habits</p>
-      </header>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <AppBar position="static" elevation={0}>
+        <Toolbar>
+          <AccountBalanceWallet sx={{ mr: 2, fontSize: 28 }} />
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 700 }}>
+            Expense Tracker
+          </Typography>
+          <Button color="inherit" startIcon={<Home />}>
+            Home
+          </Button>
+          <Button color="inherit" startIcon={<Info />}>
+            About
+          </Button>
+        </Toolbar>
+      </AppBar>
 
-      <div className="row g-4">
-        {/* Left Panel */}
-        <div className="col-lg-8">
-          <div className="card shadow-sm">
-            <div className="card-body">
-              <ExpenseForm addExpense={addExpense} />
+      <Container maxWidth="xl" sx={{ py: 5 }}>
+        <Box textAlign="center" mb={6}>
+          <Typography variant="h1" component="h1" gutterBottom>
+            💰 Smart Expense Tracker
+          </Typography>
+          <Typography variant="h5" color="text.secondary" sx={{ maxWidth: 700, mx: 'auto', fontWeight: 400, mt: 2, lineHeight: 1.6 }}>
+            Take control of your finances with intelligent tracking and beautiful visualizations
+          </Typography>
+        </Box>
 
-              {/* Budget Setting */}
-              <div className="bg-light p-3 rounded mt-3">
-                <div className="d-flex align-items-center mb-2">
-                  <label className="form-label me-2 mb-0 fw-semibold">Monthly Budget:</label>
-                  <input
-                    type="number"
-                    className="form-control form-control-sm"
-                    style={{ width: '120px' }}
-                    value={budget}
-                    onChange={(e) => setBudget(Number(e.target.value))}
-                    placeholder="Set budget"
-                  />
-                </div>
-                {budget > 0 && (
-                  <div className="mb-2">
-                    <div className="progress" style={{ height: '10px' }}>
-                      <div
-                        className={`progress-bar ${isOverBudget ? 'bg-danger' : 'bg-success'}`}
-                        role="progressbar"
-                        style={{ width: `${Math.min(budgetUsage, 100)}%` }}
-                        aria-valuenow={budgetUsage}
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                      ></div>
-                    </div>
-                    <small className="text-muted">{budgetUsage.toFixed(1)}% of budget used</small>
-                  </div>
-                )}
-                <div className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
-                  <div className="d-flex flex-wrap align-items-center gap-2">
-                    <div className="d-flex align-items-center">
-                      <label className="form-label me-2 mb-0 fw-semibold">View month:</label>
-                      <select className="form-select form-select-sm" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)}>
-                        {monthOptions.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="d-flex align-items-center">
-                      <label className="form-label me-2 mb-0 fw-semibold">Category:</label>
-                      <select className="form-select form-select-sm" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
-                        <option value="All">All</option>
-                        <option value="Food">Food</option>
-                        <option value="Transport">Transport</option>
-                        <option value="Bills">Bills</option>
-                        <option value="Entertainment">Entertainment</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </div>
-                    <div className="d-flex align-items-center">
-                      <label className="form-label me-2 mb-0 fw-semibold">Sort by:</label>
-                      <select className="form-select form-select-sm" value={sortOption} onChange={(e) => setSortOption(e.target.value)}>
-                        <option value="date-desc">Newest First</option>
-                        <option value="date-asc">Oldest First</option>
-                        <option value="amount-desc">Highest Amount</option>
-                        <option value="amount-asc">Lowest Amount</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="d-flex flex-column align-items-end">
-                    <div className={`fw-bold ${isOverBudget ? 'text-danger' : 'text-primary'}`}>
-                      Total: ₹{monthlyTotal.toFixed(2)}
-                    </div>
-                    {monthComparison && (
-                      <div className="small mt-1">
-                        <span className={`badge ${monthComparison.isIncrease ? 'bg-danger' : monthComparison.isDecrease ? 'bg-success' : 'bg-secondary'}`}>
-                          {monthComparison.isIncrease ? '↑' : monthComparison.isDecrease ? '↓' : '→'} {monthComparison.percentage.toFixed(1)}%
-                        </span>
-                        <span className="text-muted ms-1">
-                          vs last month
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
+        <Grid container spacing={4}>
+          {/* Left Panel */}
+          <Grid item xs={12} lg={8}>
+            <Card>
+              <CardHeader
+                avatar={<ListAlt color="primary" />}
+                title="Manage Expenses"
+                titleTypographyProps={{ variant: 'h5', fontWeight: 600 }}
+              />
+              <CardContent>
+                <ExpenseForm addExpense={addExpense} />
 
-              {filteredExpenses.length > 0 ? (
-                <ExpenseList expenses={filteredExpenses} onDelete={removeExpense} />
-              ) : (
-                <p className="text-muted text-center mt-3">No expenses for this month yet. Add one below 👇</p>
-              )}
-            </div>
-          </div>
-        </div>
+                <Divider sx={{ my: 3 }} />
 
-        {/* Right Panel */}
-        <div className="col-lg-4">
-          <div className="card shadow-sm">
-            <div className="card-body">
-              <ExpenseChart expenses={filteredExpenses} allExpenses={expenses} />
-            </div>
-          </div>
-        </div>
-      </div>
+                {/* Budget Setting */}
+                <Paper 
+                  elevation={0}
+                  sx={{ 
+                    p: 3, 
+                    background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%)',
+                    borderRadius: 3,
+                    border: '1px solid rgba(99, 102, 241, 0.15)',
+                  }}
+                >
+                  <Box display="flex" alignItems="center" mb={2} flexWrap="wrap" gap={2}>
+                    <Box display="flex" alignItems="center" gap={1}>
+                      <AttachMoney color="primary" sx={{ fontSize: 28 }} />
+                      <Typography variant="h6" fontWeight={700} sx={{
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                      }}>
+                        Monthly Budget:
+                      </Typography>
+                    </Box>
+                    <TextField
+                      type="number"
+                      size="small"
+                      value={budget}
+                      onChange={(e) => setBudget(Number(e.target.value))}
+                      placeholder="Set budget"
+                      sx={{ 
+                        width: { xs: '100%', sm: 150 },
+                        '& .MuiOutlinedInput-root': {
+                          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        },
+                      }}
+                    />
+                  </Box>
+                  {budget > 0 && (
+                    <Box mb={2}>
+                      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+                        <Typography variant="body2" color="text.secondary" fontWeight={500}>
+                          Budget Usage
+                        </Typography>
+                        <Typography 
+                          variant="body2" 
+                          fontWeight={700}
+                          color={isOverBudget ? 'error.main' : 'success.main'}
+                        >
+                          {budgetUsage.toFixed(1)}%
+                        </Typography>
+                      </Box>
+                      <LinearProgress
+                        variant="determinate"
+                        value={Math.min(budgetUsage, 100)}
+                        color={isOverBudget ? 'error' : budgetUsage > 80 ? 'warning' : 'success'}
+                        sx={{ 
+                          height: 12, 
+                          borderRadius: 6,
+                          backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                          '& .MuiLinearProgress-bar': {
+                            borderRadius: 6,
+                            background: isOverBudget 
+                              ? 'linear-gradient(90deg, #ef4444 0%, #dc2626 100%)'
+                              : budgetUsage > 80
+                              ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)'
+                              : 'linear-gradient(90deg, #10b981 0%, #059669 100%)',
+                          },
+                        }}
+                      />
+                      <Box display="flex" justifyContent="space-between" mt={1}>
+                        <Typography variant="caption" color="text.secondary">
+                          Spent: ₹{monthlyTotal.toFixed(2)}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          Remaining: ₹{Math.max(0, budget - monthlyTotal).toFixed(2)}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  )}
+                  <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} gap={2}>
+                    <Box display="flex" flexWrap="wrap" alignItems="center" gap={2}>
+                      <FormControl size="small" sx={{ minWidth: 120 }}>
+                        <InputLabel>View Month</InputLabel>
+                        <Select
+                          value={monthFilter}
+                          label="View Month"
+                          onChange={(e) => setMonthFilter(e.target.value)}
+                        >
+                          {monthOptions.map((m) => (
+                            <MenuItem key={m} value={m}>
+                              {m}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                      <FormControl size="small" sx={{ minWidth: 120 }}>
+                        <InputLabel>Category</InputLabel>
+                        <Select
+                          value={categoryFilter}
+                          label="Category"
+                          onChange={(e) => setCategoryFilter(e.target.value)}
+                        >
+                          <MenuItem value="All">All</MenuItem>
+                          <MenuItem value="Food">Food</MenuItem>
+                          <MenuItem value="Transport">Transport</MenuItem>
+                          <MenuItem value="Bills">Bills</MenuItem>
+                          <MenuItem value="Entertainment">Entertainment</MenuItem>
+                          <MenuItem value="Other">Other</MenuItem>
+                        </Select>
+                      </FormControl>
+                      <FormControl size="small" sx={{ minWidth: 120 }}>
+                        <InputLabel>Sort By</InputLabel>
+                        <Select
+                          value={sortOption}
+                          label="Sort By"
+                          onChange={(e) => setSortOption(e.target.value)}
+                        >
+                          <MenuItem value="date-desc">Newest First</MenuItem>
+                          <MenuItem value="date-asc">Oldest First</MenuItem>
+                          <MenuItem value="amount-desc">Highest Amount</MenuItem>
+                          <MenuItem value="amount-asc">Lowest Amount</MenuItem>
+                        </Select>
+                      </FormControl>
+                    </Box>
+                    <Box 
+                      textAlign={{ xs: 'left', md: 'right' }}
+                      sx={{
+                        background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)',
+                        p: 2,
+                        borderRadius: 2,
+                        border: '1px solid rgba(99, 102, 241, 0.2)',
+                      }}
+                    >
+                      <Typography 
+                        variant="h5" 
+                        fontWeight={800}
+                        sx={{
+                          background: isOverBudget 
+                            ? 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'
+                            : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          mb: 1,
+                        }}
+                      >
+                        ₹{monthlyTotal.toFixed(2)}
+                      </Typography>
+                      {monthComparison && (
+                        <Chip
+                          size="small"
+                          label={`${monthComparison.isIncrease ? '↑' : monthComparison.isDecrease ? '↓' : '→'} ${monthComparison.percentage.toFixed(1)}%`}
+                          color={monthComparison.isIncrease ? 'error' : monthComparison.isDecrease ? 'success' : 'default'}
+                          sx={{ 
+                            mt: 0.5,
+                            mb: 0.5,
+                            fontWeight: 700,
+                          }}
+                        />
+                      )}
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+                        vs last month
+                      </Typography>
+                    </Box>
+                  </Box>
+                </Paper>
 
-      <footer className="text-center mt-4">
-        <div className="d-flex justify-content-center gap-2 mb-2">
-          <button className="btn btn-outline-primary btn-sm" onClick={exportToCSV}>
-            📊 Export CSV
-          </button>
-          <button className="btn btn-outline-secondary btn-sm" onClick={exportToJSON}>
-            📄 Export JSON
-          </button>
-          <label className="btn btn-outline-success btn-sm mb-0">
-            📁 Import Data
-            <input
-              type="file"
-              accept=".csv,.json"
-              onChange={importData}
-              style={{ display: 'none' }}
-            />
-          </label>
-        </div>
-        <p className="text-muted small mb-0">Data is saved locally in your browser (localStorage)</p>
-      </footer>
-    </div>
+                <Box mt={3}>
+                  {filteredExpenses.length > 0 ? (
+                    <ExpenseList expenses={filteredExpenses} onDelete={removeExpense} />
+                  ) : (
+                    <Typography variant="body1" color="text.secondary" textAlign="center">
+                      No expenses for this month yet. Add one below 👇
+                    </Typography>
+                  )}
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          {/* Right Panel */}
+          <Grid 
+            item 
+            xs={12} 
+            md={12}
+            lg={4}
+          >
+            <Card
+              sx={{
+                position: { lg: 'sticky' },
+                top: { lg: 20 },
+                height: 'fit-content',
+              }}
+            >
+              <CardHeader
+                avatar={
+                  <Avatar
+                    sx={{
+                      bgcolor: 'secondary.main',
+                      background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                    }}
+                  >
+                    <PieChart />
+                  </Avatar>
+                }
+                title={
+                  <Typography
+                    variant="h5"
+                    fontWeight={700}
+                    sx={{
+                      background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                    }}
+                  >
+                    Analytics & Insights
+                  </Typography>
+                }
+              />
+              <CardContent>
+                <ExpenseChart expenses={filteredExpenses} allExpenses={expenses} />
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+
+        <Box textAlign="center" mt={8} py={4}>
+          <Card 
+            sx={{ 
+              maxWidth: 700, 
+              mx: 'auto', 
+              p: 4,
+              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%)',
+              border: '1px solid rgba(99, 102, 241, 0.1)',
+            }}
+          >
+            <Typography 
+              variant="h5" 
+              gutterBottom 
+              sx={{ 
+                fontWeight: 700,
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                mb: 3,
+              }}
+            >
+              📊 Data Management
+            </Typography>
+            <Box 
+              display="flex" 
+              flexDirection={{ xs: 'column', sm: 'row' }} 
+              justifyContent="center" 
+              gap={2} 
+              mb={3}
+            >
+              <Button 
+                variant="contained" 
+                color="primary" 
+                startIcon={<GetApp />} 
+                onClick={exportToCSV} 
+                sx={{ 
+                  minWidth: 160,
+                  py: 1.2,
+                }}
+              >
+                Export CSV
+              </Button>
+              <Button 
+                variant="contained" 
+                color="secondary" 
+                startIcon={<Publish />} 
+                onClick={exportToJSON} 
+                sx={{ 
+                  minWidth: 160,
+                  py: 1.2,
+                }}
+              >
+                Export JSON
+              </Button>
+              <Button 
+                variant="contained" 
+                color="success" 
+                component="label" 
+                startIcon={<Publish />} 
+                sx={{ 
+                  minWidth: 160,
+                  py: 1.2,
+                }}
+              >
+                Import Data
+                <input
+                  type="file"
+                  accept=".csv,.json"
+                  onChange={importData}
+                  style={{ display: 'none' }}
+                />
+              </Button>
+            </Box>
+            <Typography 
+              variant="body2" 
+              color="text.secondary"
+              sx={{
+                fontStyle: 'italic',
+                opacity: 0.8,
+              }}
+            >
+              💾 Data is saved locally in your browser (localStorage)
+            </Typography>
+          </Card>
+        </Box>
+      </Container>
+    </ThemeProvider>
   );
 }
